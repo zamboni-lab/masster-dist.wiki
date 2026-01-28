@@ -10,10 +10,6 @@ If you’re new, start with:
 - [Tutorial: Study Analysis](Tutorial-Study-Analysis)
 - [Tutorial: Wizard Pipeline](Tutorial-Wizard)
 
-Optional extensions (recommended for identification + UMAP clustering):
-
-- [Optional: massterissimo](Optional-Massterissimo)
-
 ## Tutorials
 
 - [Tutorial: Sample Analysis](Tutorial-Sample-Analysis) — one LC–MS file → features → MS2 linking → exports
@@ -30,4 +26,3 @@ Optional extensions (recommended for identification + UMAP clustering):
 - [Core Concepts](Concepts) — objects, IDs, file formats, dataframes, history
 - [Visualization tips](Visualization) — palettes, consistent sample colors, exporting plots
 - [Reference: `study.xlsx` structure](Reference-Study-XLSX) — what each sheet is for
-- [Wiki publish instructions](Wiki-Publish) — how to push these pages into the `masster-dist` GitHub Wiki
