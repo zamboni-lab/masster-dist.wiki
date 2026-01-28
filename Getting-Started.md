@@ -4,23 +4,21 @@ This page is the shortest path from “I have raw LC–MS data” to “I have r
 
 ## 1) Install
 
-Recommended: use a fresh Python environment.
-
+`uv` (recommended):
 ```bash
-pip install masster
+uv pip install --index https://zamboni-lab.github.io/masster-dist/simple masster
 ```
 
-Optional but recommended (vendor raw access):
-
+`pip`:
 ```bash
-pip install rawreader
+pip install --extra-index-url https://zamboni-lab.github.io/masster-dist/simple masster
 ```
 
-Optional extensions (identification + some advanced analytics):
-
+Project dependency with `uv`:
 ```bash
-pip install massterissimo
+uv add --index https://zamboni-lab.github.io/masster-dist/simple masster
 ```
+
 
 ## 2) Choose your workflow
 
