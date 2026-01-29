@@ -1,42 +1,56 @@
 ﻿# Getting Started
 
-This guide will help you get started with MASSTer quickly.
-
 ## Quick Start with Wizard
 
 The fastest way to process your LC-MS/MS data is using the Wizard, which automates the entire workflow from raw files to final results.
 
 ### Basic Wizard Usage
 
+Activate environment in which you installed MASSter. We warmly recommend using `uv` 
+Start a Python session, or create a *.py and edit it with e.g. Visual Studio Code, and execute the following code:
+
 ```python
 from masster import Wizard
 
-# Create wizard
 wiz = Wizard(
-    source=r'C:\data\raw_files',      # Folder with RAW/WIFF/mzML/.d files
+    source=r'C:\data\raw_files',       # Folder with RAW/WIFF/mzML/.d files
     folder=r'C:\data\results',         # Output folder
-    polarity='positive',               # Or 'negative'
-    num_cores=8                        # Number of CPU cores to use
+    polarity='positive',               # Or 'negative' > OPTIONAL
+    num_cores=8                        # Number of CPU cores to use > OPTIONAL
 )
 
-# Run complete workflow
-wiz.run()
+wiz.test_and_run()
+```
+The last row determines the action. The options are `.create_scripts()`, `.run()`, `.test_and_run()`. More below. 
+
+In a terminal window, once the environment is activated, you can also type everything in a single line. In this example, we omit just specifiy the source and destination folders.
+```bash
+uv run python -c "from masster import Wizard; wiz = Wizard(source=r'C:\data\raw_files', folder=r'C:\data\results'); wiz.create_scripts()"
+# or
+python -c "from masster import Wizard; wiz = Wizard(source=r'C:\data\raw_files', folder=r'C:\data\results'); wiz.create_scripts()"
 ```
 
-That's it! The Wizard will:
+That's it! With `.run()`, the wizard will:
 
-1. Discover all MS files in the source folder
-2. Process each sample (feature detection, MS2 assignment)
-3. Assemble all samples into a study
-4. Align retention times across samples
-5. Merge features across samples
-6. Fill missing values (gap-filling)
-7. Generate visualizations
-8. Export results in multiple formats
+1. Discover all MS files in the source folder, including subfolders.
+2. Open one file, study it, and derive "ideal" settings.
+3. Process each sample (feature detection, MS2 assignment, ...)
+4. Assemble all samples into a study
+5. Align retention times across samples
+6. Merge features into a unique, possibly large matrix
+7. Fill missing values through data recursion.
+8. Generate visualizations
+9. Export results in multiple formats
+
+Once done, all resulting files will be stored in the `folder`. Importantly, in there you'll find two scripts. 
+- `1_processing.py` is the code that was used to perform the analysis (i.e. steps 1-9). You can open, edit, add and remove at will. Once happy, you can rerun the script to update the automatic analysis. Notice that the script has a resume=True function, and will skip a file if the results are already present as a `*.sample5` file. Set resume to False or delete all `sample5` files to restart from scratch
+- `2_notebook.py` is a Marimo notebook, which is prepared with blocks to perform common data analyis step. It has placeholders for the annotation (by MS1, MS2, or...) and should be adapted based on the study needs. Users should modify at will, and save it to obatain a fully reproducible data analysis.
+
+This is just an illustration of the basic, automated operation
 
 ## Processing Individual Samples
 
-For more control, you can process samples individually.
+The processing of single samples pivots around the `Sample` class. Any of these functions can be added to the above script to customize the analysis.
 
 ### Loading a Sample
 
@@ -44,17 +58,13 @@ For more control, you can process samples individually.
 from masster import Sample
 
 # Load from various formats
-sample = Sample(filename="experiment.mzML")
+sample = Sample(filename="experiment.mzML")    # Or mz5
 # or
 sample = Sample(filename="experiment.raw")     # Thermo (Windows, requires rawreader)
 # or
 sample = Sample(filename="experiment.wiff")    # SCIEX (Windows, requires rawreader)
-# or
-sample = Sample(filename="experiment.d")       # Agilent/Bruker (Windows, requires rawreader)
-
-# Memory optimization - load only specific MS levels
-sample = Sample(filename="experiment.wiff", cachelevel=[1])  # MS1 only
 ```
+We recommend to use raw data, or mzML/mz5 in profile format. In the public version, data from other vendors must be converted to mzML/mz5 using Pwiz.
 
 ### Feature Detection
 
@@ -84,27 +94,12 @@ eic = sample.get_eic(mz=150.065, mz_tolerance=0.01)
 eic.plot()
 ```
 
-### Identification
-
-```python
-# Load spectral library
-sample.lib_load("library.json")
-
-# Identify features
-sample.identify()
-
-# Get identification results
-ids = sample.get_id()
-print(ids)
-```
-
 ### Export Results
 
 ```python
 # Export feature table
-sample.export_features("features.xlsx")
-
-# Export MS2 spectra in MGF format
+sample.save()
+sample.export_excel()
 sample.export_mgf("spectra.mgf")
 ```
 

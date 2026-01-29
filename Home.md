@@ -1,14 +1,13 @@
 # MASSter Wiki (masster-dist)
 
-This wiki contains practical, end‑to‑end tutorials for **MASSter** users (metabolomics / LC–MS(/MS) data processing), organized as a learning path.
-
 If you’re new, start with:
 
+- [Installation](Installation)
 - [Getting Started](Getting-Started)
 - [Core Concepts](Concepts)
+- [Tutorial: Wizard](Tutorial-Wizard)
 - [Tutorial: Sample Analysis](Tutorial-Sample-Analysis)
 - [Tutorial: Study Analysis](Tutorial-Study-Analysis)
-- [Tutorial: Wizard Pipeline](Tutorial-Wizard)
 
 ## Tutorials
 
@@ -26,3 +25,4 @@ If you’re new, start with:
 - [Core Concepts](Concepts) — objects, IDs, file formats, dataframes, history
 - [Visualization tips](Visualization) — palettes, consistent sample colors, exporting plots
 - [Reference: `study.xlsx` structure](Reference-Study-XLSX) — what each sheet is for
+- [Installation](Installation) — installation and setup guide

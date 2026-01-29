@@ -13,69 +13,34 @@ MASSTer supports multiple mass spectrometry file formats:
 - **Native vendor formats** (recommended):
   - `.wiff` / `.wiff2` - SCIEX
   - `.raw` - Thermo Fisher
-  - `.d` - Agilent and Bruker (requires rawreader)
 - **Open formats**:
   - `.mzML` - Open standard (use as fallback)
 - **MASSTer format**:
   - `.sample5` - Native format for fast loading
 
-**Note**: Native vendor format support (.wiff, .raw, .d) uses the `rawreader` package when available, which provides faster and more reliable data access. Install with: `pip install rawreader`
+If the format is not supported, convert the files to mzML or mz5 using Proteowizard. We recommend using profile data.
 
 ### Starting and loading data
 
 ```python
 import masster
-# Load SCIEX, Thermo, Agilent, or Bruker data
 mysample = masster.Sample(filename="data.wiff")
 # or
 mysample = masster.Sample(filename="data.raw")
 # or
-mysample = masster.Sample(filename="data.d")
-
-# Load open format
 mysample = masster.Sample(filename="data.mzML")
-
-# Advanced: customize parameters (logging, labeling, etc.)
-from masster.sample.defaults import sample_defaults
-params = sample_defaults(log_level="INFO", label="mysample")
-mysample = masster.Sample(params=params)
-mysample.load("data.mzML")
-
-# Memory optimization: load only specific MS levels
-mysample = masster.Sample(filename="data.wiff", cachelevel=[1])  # MS1 only
-```
-
-In the background, a Sample object uses a large number of parameters that affect processing. In normal cases, you should not change and mess up with them and therefore, we don't waste time here with a lengthy description. If you want to know what they are, you can discover them with:
-
-```python
-# create a parameter object with default values
-params = masster.Sample.sample_defaults()
-# or simply from an existing Sample object
-mysample.parameters
-```
-
-### MASSTer's native file format: *.sample5
-
-The `*.sample5` file format is something we created to store all information associated to a Sample across MASSTer and Python versions. It's based on HDF5, and was heavily optimized for compressed storage, fast and selective I/O, etc. This is the format that Study() requires for analyzing larger studies.
-
-To load a previously analyzed file, use:
-
-```python
-mysample.load("processed.sample5")
 ```
 
 ### Examining Data
 
 You are not sure what a Sample contains?
-
 ```python
-mysample.info()
+mysample.info()   # yes, it's a function!
 ```
 
 You want to see how a Sample was processed?
-
 ```python
-mysample.history
+mysample.history  # this is NOT a function, just a dict.
 ```
 
 ## Feature Detection
@@ -121,8 +86,10 @@ mysample.features_select(chrom_coherence=0.2) # select features with at chrom_co
 mysample.features_select(chrom_coherence=[-1,0.2]) # select features with at chrom_coherence of less than 0.2
 
 # remove all features but the ones with feature_id between 100 and 105
-features_of_interest = mysample.features_select(feature_id=[100, 101, 102, 103, 104, 105]
+features_of_interest = mysample.features_select(feature_id=[100, 101, 102, 103, 104, 105])
 mysample.features_filter(features_of_interest)
+# or simply, skipping features_select
+mysample.features_filter(mz=[100,200], rt=[10,20])
 
 # analyze all features with mz>800
 features_of_interest = mysample.features_select(mz=[800,2000])
