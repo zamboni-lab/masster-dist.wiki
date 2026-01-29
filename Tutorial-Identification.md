@@ -1,11 +1,12 @@
-# Tutorial: Identification
+﻿# Tutorial: Identification
 
 This tutorial describes identification workflows around MASSter outputs.
 
-Two common patterns:
+Three common patterns:
 
 1. **MS1 library matching inside MASSter** (fast, broad, lower confidence).
-2. **MS2 identification in external tools** (higher confidence, tool-specific).
+2. **MS1+MS2 identification with identify2()** (integrated spectral matching).
+3. **MS2 identification in external tools** (higher confidence, tool-specific).
 
 ## A) MS1 identification inside MASSter (`lib_load` + `identify`)
 
@@ -19,15 +20,54 @@ study.lib_load("hsapiens")
 study.identify()
 ```
 
-Results are written to identification tables and also summarized into “top ID” columns where applicable.
+Results are written to identification tables and also summarized into "top ID" columns where applicable.
 
 ## B) MS1+MS2 identification (`identify2`)
 
-An integrated MS1+MS2 identification workflow is available as `identify2()` and may require [massterissimo](Optional-Massterissimo).
+MASSter includes built-in `identify2()` for MS1/MS2 spectral matching using simsimd.
+
+**Requirements:**
+- Install simsimd: `pip install simsimd`
+- Load a library with MS2 spectra (e.g., via `import_mgf()`)
+
+**Basic usage:**
+
+```python
+# Load library with MS2 spectra
+study.import_mgf("spectral_library.mgf")
+
+# MS2-only identification (default)
+study.identify2()
+
+# Combined MS1 and MS2 identification
+study.identify2(mslevel=[1, 2])
+
+# MS1-only identification
+study.identify2(mslevel=[1], ms1_target='all')
+```
+
+**Key parameters:**
+- `mslevel`: List of MS levels `[1, 2]` (default: `[2]`)
+- `min_score`: Minimum cosine similarity (default: 0.5)
+- `mz_tol_ms2`: m/z tolerance for MS2 in Da (default: 0.02)
+- `mz_tol_ms1`: m/z tolerance for MS1 in Da (default: 0.01)
+- `metric`: Spectral similarity - `'cosine'`, `'modified-cosine'`, or `'combo'`
+
+**Example with custom parameters:**
+
+```python
+study.identify2(
+    mslevel=[1, 2],
+    min_score=0.7,         # Higher stringency
+    mz_tol_ms2=0.01,       # Tighter MS2 tolerance
+    metric="combo",        # Use both cosine and neutral loss
+    only_orphans=True      # Only identify unmatched features
+)
+```
 
 ## C) External MS2 tools (TIMA / LipidOracle)
 
-MASSter’s role here is to export the right files:
+MASSter's role here is to export the right files:
 - `consensus.csv` (feature table for metadata and filtering)
 - `consensus.mgf` (spectra for database search / annotation)
 
@@ -69,7 +109,7 @@ id_df = study.get_id()
 high_conf = study.id_select(score=(0.8, 1.0))
 study.id_filter(high_conf)
 
-# Recompute/refresh “top ID” summary columns in consensus/features tables
+# Recompute/refresh "top ID" summary columns in consensus/features tables
 study.id_update()
 ```
 
