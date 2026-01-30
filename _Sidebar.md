@@ -2,8 +2,6 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Core Concepts](Concepts)
-- [Visualization](Visualization)
-- [Optional: massterissimo](Optional-Massterissimo)
 
 **Tutorials**
 - [Sample Analysis](Tutorial-Sample-Analysis)
@@ -13,7 +11,7 @@
 - [Identification](Tutorial-Identification)
 - [Compare Two Samples](Tutorial-Compare-Two-Samples)
 - [Interpret Results](Tutorial-Interpret-Results)
-- [ZTScan / DIA](Tutorial-ZTScan)
+- [ZTScan](Tutorial-Processing-ZTScan-data)
 
 **Maintenance**
 - [Reference: study.xlsx](Reference-Study-XLSX)
