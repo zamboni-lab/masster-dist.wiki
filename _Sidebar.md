@@ -15,4 +15,3 @@
 
 **Maintenance**
 - [Reference: study.xlsx](Reference-Study-XLSX)
-- [Wiki Publish](Wiki-Publish)
