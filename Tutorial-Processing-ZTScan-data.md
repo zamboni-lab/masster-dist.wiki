@@ -1,6 +1,6 @@
 ## Preamble 
 
-ZTScan is a fascinating DIA acquisition mode implemented on the SCIEX 8600 and the 7600+ ZenoTOF systems.
+SCIEX's ZTScan DIA is a fascinating acquisition mode implemented on the 8600 and the 7600+ ZenoTOF systems.
 
 Classical DIA/SWATH approaches use a set of overlapping Q1 isolation windows of 10–50 Da (depending on the vendor, instrument, speed, ...) to fragment virtually every MS1 feature in chunks. Compared to DDA, which uses Q1 isolation windows of ca. 1–2 Da, DIA fragments larger packets of precursors simultaneously and measures the combined MS2 spectrum that includes fragments from all precursors. The wider the Q1 window, the more complex the MS2 spectrum.
 
