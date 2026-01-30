@@ -7,9 +7,7 @@ If you’re new, start with:
 - [Installation](Installation)
 - [Getting Started](Getting-Started)
 - [Core Concepts](Concepts)
-- [Tutorial: Wizard](Tutorial-Wizard)
-- [Tutorial: Sample Analysis](Tutorial-Sample-Analysis)
-- [Tutorial: Study Analysis](Tutorial-Study-Analysis)
+- [Wizard](Tutorial-Wizard)
 
 ## Tutorials
 
@@ -20,7 +18,7 @@ If you’re new, start with:
 - [Tutorial: Identification](Tutorial-Identification) — MS1 libraries + external MS2 tools (TIMA / LipidOracle)
 - [Tutorial: Compare Two Samples](Tutorial-Compare-Two-Samples) — common/unique features + QC comparisons
 - [Tutorial: Interpret Results](Tutorial-Interpret-Results) — read `study.xlsx`, `consensus.csv`, `consensus.mgf`
-- [Tutorial: ZTScan / DIA](Tutorial-ZTScan) —  quality metrics (`q1_ratio`, `eic_corr`), procedure
+- [Tutorial: ZTScan](Tutorial:-Processing-ZTScan-data) —  quality metrics (`q1_ratio`, `eic_corr`), procedure
 
 ## Reference / How‑tos
 
