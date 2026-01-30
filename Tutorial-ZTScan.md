@@ -35,7 +35,9 @@ We first describe the functionalities for a single file. Later, we explain how t
 
 Note: you might want to first read how MASSter analyzes single files in general. It's not a precondition.
 
-**The only important thing you have to do add `type='ztscan'` when creating the Sample.** This is it. We illustrate this with an example file (PS: The file is way to large to be attached to this repository). A summary script is at the end.
+**The only important thing you have to do add `type='ztscan'` when creating the Sample.** This is it. 
+
+We illustrate this with an example file (PS: The file is way to large to be attached to this repository). A summary script is at the end.
 
 ![ZTScan example](/pics/f1.png)
 
