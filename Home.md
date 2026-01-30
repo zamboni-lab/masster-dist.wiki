@@ -1,4 +1,6 @@
-# MASSter Wiki (masster-dist)
+# MASSter Wiki
+
+Disclaimer: these pages have been intially drafted with AI agents, starting from internal documentation and an API reference of > 1000 pages. There are plenty of errors. We are slowly populating/fixing/updating these pages, but time is limited ;-). 
 
 If you’re new, start with:
 
