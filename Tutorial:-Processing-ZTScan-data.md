@@ -1,5 +1,3 @@
-# Tutorial: Processing ZTScan data
-
 ## Preamble 
 
 ZTScan is a fascinating DIA acquisition mode implemented on the SCIEX 8600 and the 7600+ ZenoTOF systems.
