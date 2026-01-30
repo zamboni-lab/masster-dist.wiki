@@ -18,7 +18,7 @@ If you’re new, start with:
 - [Tutorial: Identification](Tutorial-Identification) — MS1 libraries + external MS2 tools (TIMA / LipidOracle)
 - [Tutorial: Compare Two Samples](Tutorial-Compare-Two-Samples) — common/unique features + QC comparisons
 - [Tutorial: Interpret Results](Tutorial-Interpret-Results) — read `study.xlsx`, `consensus.csv`, `consensus.mgf`
-- [Tutorial: ZTScan / DIA](Tutorial-ZTScan) — DIA quality metrics (`q1_ratio`, `eic_corr`) + export tips
+- [Tutorial: ZTScan / DIA](Tutorial-ZTScan) —  quality metrics (`q1_ratio`, `eic_corr`), procedure
 
 ## Reference / How‑tos
 
