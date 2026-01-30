@@ -135,7 +135,13 @@ or simply
 uv run python "...../1_notebook.py" # update path
 ```
 
-**That's it! A recent test with 9 ZTScan files with >600,000 MS scans each, 23 GB in total, completed the analysis in about 15 minutes with 10 cores. As it is simple to parallelize the time-consuming process of calculating `eic_corr` and `q1_ratio`, it's easy to process large studies with 100+ ZTScan files in a matter of hours with limited memory requirements.**
+**And then: relax and wait...**
+
+As it is simple to parallelize the time-consuming process of calculating `eic_corr` and `q1_ratio`, it's easy to process large studies with numerous ZTScan files in a matter of hours with limited memory requirements. 
+
+As reference, a recent test with 9 ZTScan files with >600,000 MS scans each, 23 GB in total, completed the analysis in about 15 minutes with 10 cores. Overall, the analysis time is marginally longer than with DDA!
+
+
 
 ![Tadaa](https://github.com/zamboni-lab/masster-dist/wiki/pics/f11.png)
 ```
