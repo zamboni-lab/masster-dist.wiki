@@ -29,11 +29,9 @@ MASSter provides several special functionalities to analyze ZTScan data:
 
 **Note: the analysis of ZTScan (and DIA in general) data is matter of research. We continuously test, optimized, and hopefully improve the results.** It's possible that results will change across MASSter version and, therefore, you might want to pin it in your environment. IF you use the Wizard (recommended!!), a `pyproject.toml` will be automatically created to control the environment.
 
-We first describe the functionalities for a single file. Later, we explain how to achieve the same in the Wizard.
+We first describe the functionalities for a single file. Note: you might want to first read how MASSter analyzes single files in general. It's not a precondition, but it helps understanding the steps. Later, we explain how to achieve the same in the Wizard.
 
 ## Analysis of a single ZTScan file
-
-Note: you might want to first read how MASSter analyzes single files in general. It's not a precondition.
 
 **The only important thing you have to do add `type='ztscan'` when creating the Sample. This is it!** 
 
