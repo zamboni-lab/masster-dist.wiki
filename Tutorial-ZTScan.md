@@ -37,16 +37,11 @@ Note: you might want to first read how MASSter analyzes single files in general.
 
 **The only important thing you have to do add `type='ztscan'` when creating the Sample. This is it!** 
 
-We illustrate this with an example file (PS: The file is way to large to be attached to this repository). A summary script is at the end.
+We illustrate this with an example *.wiff file (PS: The file is way to large to be attached to this repository). A summary script is at the end.
 
-A file with >100'000 MS scans is loaded in 20 sec. In this time, all MS1 scans have been newly centroided
-
+A file with >100'000 MS scans is loaded in 20 sec. During this period, all MS1 scans have been centroided.
 ![ZTScan example](https://github.com/zamboni-lab/masster-dist/wiki/pics/f1.png)
 
-
-
-
-Figure 1 — Example ZTScan overview: MS1 feature map with MS2 overlays and Q1 triangular envelopes.
 
 
 
