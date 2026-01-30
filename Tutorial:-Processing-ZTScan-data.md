@@ -12,7 +12,7 @@ Additional criteria are necessary alongside EIC correlation. Besides ion mobilit
 
 Calculating the correlation with the precursor and the "Q1 triangularity" for one fragment requires processing a large number of neighboring scans, both MS1 and MS2: slicing spectra, aligning, correlating, ... Considering that a single sample might include 10,000 features, and for each feature it's common to have 10–100 fragments, the operation may have to be repeated up to 1 million times per sample. It can be very costly, both in terms of computational time and memory requirements.
 
-<span style="color:red">Since none of the commonly used metabolomics software was able to swiftly process ZTScan data (see hours of waiting time, crashing, memory issues, ...), we set out to provide a faster, scalable, and nevertheless quantitative alternative.</span>
+``<span style="color:red">Since none of the commonly used metabolomics software was able to swiftly process ZTScan data (see hours of waiting time, crashing, memory issues, ...), we set out to provide a faster, scalable, and nevertheless quantitative alternative.</span>``
 
 
 ## What's in the box?
