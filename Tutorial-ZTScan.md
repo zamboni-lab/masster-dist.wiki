@@ -22,7 +22,7 @@ Since none of the commonly used metabolomics sowftare was able to swiftly proces
 
 MASSter provides several special functionalities to analyze ZTScan data:
 * We embedded quantitative metrics to score how each individual MS2 fragment is correlated to the precursor intensity in MS1 scans (`eic_corr`) or with the Q1-isolation window across MS2 scans (`q1_ratio`, a measure of "triangularity"). These are calculated during processes, and stored. Only at the moment of exporting MS2 spectra with `export_mgf()`, the user can decide whether and how to filter MS2 fragments.  
-* To calculate `eic_corr`a d `q1_ratio`, MASSter automatically pulls profile data MS1 and MS2 scans, calculate centroids, aligns them, and estimate the metrics. Despite having typically 100'000s of MS2 fragments to score, we optimized the procedure to take < 1 min (normally) for each file.
+* To calculate `eic_corr` and `q1_ratio`, MASSter automatically pulls profile data MS1 and MS2 scans, calculate centroids, aligns them, and estimate the metrics. Despite having typically 100'000s of MS2 fragments to score, we optimized the procedure to take < 1 min (normally) for each file.
 * Beyond speed, we also optimized for low memory usage. ZTScan files are much larger, and include 100'000s of MS2 spectra (up to 1 Mio). Nevertheless, the memory demand is comparable to that of a DDA file. This allows to analyze multiple samples in parallel, and run the Wizard without special adjustments.
 * MASSter works directly on raw data: wiff or wiff2. There is no need to convert to large mzML files before processing.
 * Beyond mere processing, we also embedded some special plots tailored to ZTScan data.
@@ -37,59 +37,104 @@ We first describe the functionalities for a single file. Note: you might want to
 
 We illustrate this with an example *.wiff file (PS: The file is way to large to be attached to this repository). A summary script is at the end.
 
-A file with >100'000 MS scans is loaded in 20 sec. During this period, all MS1 scans have been centroided.
-![ZTScan example](https://github.com/zamboni-lab/masster-dist/wiki/pics/f1.png)
+A file with >100'000 MS scans is loaded in <20 sec (!). During this period, all MS1 scans have been centroided.
+![Load data](https://github.com/zamboni-lab/masster-dist/wiki/pics/f1.png)
 
+Next, we detect features, adducts, and isotopic patterns. We then link MS2 spectra to features. All these operations are executed with defaults `()`. MASSter recognizes it's a ZTScan file, and will automcatically calculate `eic_corr` and `q1_ratio` for all MS2 fragments of 1141 (in yellow). The total number of feature is 1146, but 5 are outside of the m/z range that was considered for fragmentation. 
 
+All these steps take 1.5 min, almost entirely for the last step. As shown in the test, it takes about 0.1 s per feature (this time includes indentifying the neighboring spectra, slicing, centroiding, aligning, and calculating the two metric). The total time scales with the number of features to analyze. For a sample with 10'000 features and 500'000+ MS2 fragments, the time can increase to ca. 10 min. These computations are done on a single core/thread, and with a negligible extra cost in memory compared to a DDA file.  
 
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f2.png)
 
+At this point, virtually all features have an associated MS2 spectrum including `eic_corr` and `q1_ratio` scores. No filter has yet been applied. Features can be visualized...
+
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f3.png)
+
+... and their details are available in the `features_df` dataframe. In a notebook, this can be used to quickly sort and filter rows to explore the data:
+
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f4.png)
+
+The MS2 spectra are stored in the column `ms2_spec`, as `Spectrum` object. They can be obtained for any feature using the `feature_id` or the `feature_uid` and the `get_ms2()` method. The result is a `Spectrum` object, which can be exported to a dictionary with `.to_dict()` or visualized with `.plot()`:
+
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f5.png)
+
+The `eic_corr` and `q1_ratio` are also present, and are visible in the hover tooltip. For development, we integrated the option to color the spectrum by any property, including `eic_corr` or `q1_ratio`:
+
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f6.png)
+
+For testing, MASSter also offers the option to plot the chromatographic profiles of the precursors and all MS2 fragments (which is used to calculate the `eic_corr`), or the intensity across the ZTScan windows (for the `q1_ratio`):
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f7.png)
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f8.png)
+
+Most importantly, MS2 spectra for all the fragments can be exported to `export_mgf()`. At this step, it's possible to apply thresholds to export only a subset of MS2 peaks. This allows to e.g. test different cutoffs (`eic_corr_min` and `q1_ratio_min`) and create different multiple files for testing, using `filename=` to adjust the name if necessary. MS2 spectra can be annotated with the tool of interest. In our case, we annotated the featurs with tima, and reimported the results for visualization. MASSter also includes MS2-matching in case a library is available as MGF or MSP.
+
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f9.png)
+![Feature detection](https://github.com/zamboni-lab/masster-dist/wiki/pics/f10.png)
+
+This illustrates the basic function for ZTScan analysis. **In brief, the only key steps are to (i) use `type='ztscan'` when instantiating the Sample and (ii) add cutoffs when in `export_mgf()`. As shown in this example, processing a `*.wiff` file to obtain a list of features and filtered MS2 spectra is matter of minutes on a single processor.**
+
+## Scripting
+
+This is a summary of the steps typically used to analyze a single ZTScan file:
 
 ```python
 from masster import Sample
 
-sample = Sample("ztscan_data.mzML")
-sample.find_features()
+sample = Sample(filename='....wiff', type='ztscan')
+
+# feature detection
+sample.find_features(noise=100, chrom_fwhm=1.0)
+
+# optional: remove features with poor chromatographic shape
+sample.features_filter(coherence=0.4, prominence=2.0)
+
+# optional: detect adducts and obtain isotopic data
+sample.find_adducts()
+sample.find_iso()
+
+# essential: MS2 link
+sample.find_ms2()
+
+# save everything to sample5
+sample.save()
+
+# export
+sample.export_mgf("ztscan_filtered.mgf",q1_ratio_min=0.3, eic_corr_min=0.3) # change cutoffs as needed
+sample.export_excel('mydata.xlsx')
+sample.export_mztab('mydata.mztab')
 ```
 
-## 2) Link MS2 scans (enable DIA statistics)
+## Analyzing a study with multiple samples
+
+We recommend using the Wizard as one would do for DDA, and apply two small changes: 
 
 ```python
-sample.find_ms2(dia_stats=True)
+from masster import Wizard
+wiz = Wizard(source="./folder_with_wiff",
+             folder="./output_folder",
+             num_cores=8)
+
+wiz.create_scripts() # analyze one sample and create *.py scripts
 ```
 
-## 3) Export MGF with DIA filters
+Then, edit `1_processing.py` introducing the same modifications described above, namely
+1. (line ~179): Replace `sample.load(filename=str(raw_file))` with `sample.load(filename=str(raw_file), type='ztscan')` 
+1b. (line 158): Replace `sample.load(filename=str(raw_file), sample_idx=sample_idx)` with `sample.load(filename=str(raw_file), sample_idx=sample_idx, type='ztscan')` (this is used to deal with multiple injections in the same `wiff` file)
+2. (line ~344): Replace `study.export_mgf()` with `study.export_mgf(q1_ratio_min=0.3, eic_corr_min=0.3)`
 
-The two metrics you’ll tune most often:
-- `q1_ratio_min` (isolation specificity)
-- `eic_corr_min` (co-elution proxy)
+Then run the Wizard with:
 
 ```python
-sample.export_mgf(
-    "ztscan_filtered.mgf",
-    use_cache=False,
-    dia_stats=True,
-    q1_ratio_min=0.3,   # moderate default
-    eic_corr_min=0.5,   # moderate default
-    clean=True,
-)
+from masster import Wizard
+wiz = Wizard(source="./folder_with_wiff",
+             folder="./output_folder",
+             num_cores=8)
+
+wiz.test_and_run() # analyze one sample and create *.py scripts
 ```
 
-Rule of thumb thresholds (adjust per dataset):
-- `q1_ratio_min`: 0.3 (permissive) → 0.5 (clean) → 0.7 (very strict)
-- `eic_corr_min`: 0.5 (permissive) → 0.7 (high confidence)
-
-## 4) Visual QC
-
-Common QC plots:
-- feature map with MS2 overlay,
-- spectrum plots colored by `q1_ratio` or `eic_corr`,
-- fragment EICs (precursor + top fragments).
-
-Examples:
-
+or simply
 ```python
-sample.plot_ms2_eic(feature_id=1134, n=20)
-sample.plot_ms2_q1(feature_id=1134)
+uv run python "...../1_notebook.py" # update path
 ```
 
-If you want to sweep thresholds systematically, `export_mgf_batch()` is available via [massterissimo](Optional-Massterissimo).
