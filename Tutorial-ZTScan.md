@@ -27,7 +27,7 @@ MASSter provides several special functionalities to analyze ZTScan data:
 * MASSter works directly on raw data: wiff or wiff2. There is no need to convert to large mzML files before processing.
 * Beyond mere processing, we also embedded some special plots tailored to ZTScan data.
 
-**Note: the analysis of ZTScan (and DIA in general) data is matter of research. We continuously test, optimized, and hopefully improve the results.** It's possible that results will change across MASSter version and, therefore, you might want to pin it in your environment. IF you use the Wizard (recommended!!), a `pyproject.toml` will be automatically created to control the environment.
+**Disclaimer: the analysis of ZTScan (and DIA in general) data is matter of active research. We continuously test, optimize, and hopefully improve the results.** It's possible that outcome will change across MASSter version and, therefore, you might want to pin it in your environment. If you use the Wizard (recommended!!), a `pyproject.toml` will be automatically created to control the environment.
 
 We first describe the functionalities for a single file. Note: you might want to first read how MASSter analyzes single files in general. It's not a precondition, but it helps understanding the steps. Later, we explain how to achieve the same in the Wizard.
 
