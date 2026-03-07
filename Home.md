@@ -19,6 +19,7 @@ If you’re new, start with:
 - [Tutorial: Compare Two Samples](Tutorial-Compare-Two-Samples) — common/unique features + QC comparisons
 - [Tutorial: Interpret Results](Tutorial-Interpret-Results) — read `study.xlsx`, `consensus.csv`, `consensus.mgf`
 - [Tutorial: ZTScan](Tutorial-Processing-ZTScan-data) —  quality metrics (`q1_ratio`, `eic_corr`), procedure
+- [Tutorial: Tracing Studies](Tutorial-Tracing-Studies) — ¹³C/isotope tracing → targeted EIC extraction → isotopologue integration
 
 ## Reference / How‑tos
 

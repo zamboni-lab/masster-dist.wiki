@@ -12,6 +12,7 @@
 - [Compare Two Samples](Tutorial-Compare-Two-Samples)
 - [Interpret Results](Tutorial-Interpret-Results)
 - [ZTScan](Tutorial-Processing-ZTScan-data)
+- [Tracing Studies](Tutorial-Tracing-Studies)
 
 **Maintenance**
 - [Reference: study.xlsx](Reference-Study-XLSX)
