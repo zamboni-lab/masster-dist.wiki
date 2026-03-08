@@ -38,10 +38,48 @@ The key difference is to add `iso="13C"` to the parameters. This will instruct t
 s.lib_load(r".\libs\hilic\hilic_v1.csv", iso="13C")
 ```
 
+**What happens internally:**
+
+For each compound with `n` carbon atoms, MASSter creates `n+1` library entries:
+- **iso=0**: Original compound (M+0, no ¹³C)
+- **iso=1**: One ¹³C isotope (+1.00335 Da)
+- **iso=2**: Two ¹³C isotopes (+2.00670 Da)
+- **iso=3**: Three ¹³C isotopes (+3.01005 Da)
+- … up to **iso=n**: n ¹³C isotopes (+n × 1.00335 Da)
+
+All isotopomers of the same compound share the same **`quant_group`** identifier, which links them together for downstream analysis.
+
+**Example** — glucose (C6H12O6):
+
+| Entry | iso | Mass Shift   | Description         |
+|-------|-----|--------------|---------------------|
+| 1     | 0   | +0.00000 Da  | M+0 (unlabeled)     |
+| 2     | 1   | +1.00335 Da  | M+1 (one ¹³C)       |
+| 3     | 2   | +2.00670 Da  | M+2 (two ¹³C)       |
+| …     | …   | …            | …                   |
+| 7     | 6   | +6.02010 Da  | M+6 (fully labeled) |
+
 **CSV format requirements:**
 - Must include columns for compound name, molecular formula, and retention time.
 - The `iso="13C"` argument instructs MASSter to generate a ¹³C isotopologue series (M0, M1, M2, …, M_n) for each compound, where n is the number of carbon atoms.
 - Other supported labels include `"15N"`, `"2H"`, and `"18O"`.
+
+Example focused library:
+
+```csv
+name,formula,cmpd_id,rt
+Glucose,C6H12O6,1,150.5
+Glucose-6-phosphate,C6H13O9P,2,420.8
+Fructose-6-phosphate,C6H13O9P,3,425.1
+Pyruvate,C3H4O3,4,85.2
+Lactate,C3H6O3,5,92.1
+```
+
+**Library design tips:**
+1. Include only target compounds — don't generate isotopomers for the entire metabolome.
+2. Use `cmpd_id` consistently — ensures proper `quant_group` assignment.
+3. Validate formulas — carbon count determines the number of isotopomers generated.
+4. Include retention times — improves identification accuracy.
 
 ### 2. Reduce library.
 
@@ -92,13 +130,35 @@ After `fill()`, each feature row has associated EIC data for all isotopologues, 
 
 ### 6. Integrate by isotopomer group
 
-Integrate the EICs and compute per-isotopologue intensities. Setting `by_group=True` aggregates intensities across sample groups (as defined in the study metadata), which is the trick to obtain reproducible integration across isotopomers. 
+Integrate the EICs and compute per-isotopologue intensities. Setting `by_group=True` ensures that all isotopomers in the same group share the same integration boundaries (taken from the lightest isotope, iso=0), which is essential to obtain reproducible and comparable results across all isotopomers.
 
 ```python
 s.integrate(by_group=True)
 ```
 
 The result is an isotopologue intensity matrix (M0, M1, M2, … × samples or groups). The values aren't normalized to 100% or 1. From this, labeling fractions and mean enrichment can be derived.
+
+**Why grouped integration matters:**
+
+Without isotope grouping (`by_group=False`, the default), each isotopomer uses its own detected RT boundaries, leading to different integration windows and biased ratios:
+
+```python
+# NOT recommended for isotope tracing — different windows per isotopomer:
+# iso=0: integrated 100.0–120.0 s → area=10000 (20 s window)
+# iso=1: integrated 101.5–118.5 s → area=8500  (17 s window)
+# iso=2: integrated 102.0–117.0 s → area=7200  (15 s window)
+# → Isotope ratios may be biased by different integration windows
+```
+
+With `by_group=True`, all isotopomers share the iso=0 boundaries:
+
+```python
+# Recommended — identical integration window for all isotopomers:
+# iso=0: integrated 100.0–120.0 s → area=10000 (20 s window)
+# iso=1: integrated 100.0–120.0 s → area=9100  (20 s window)
+# iso=2: integrated 100.0–120.0 s → area=8350  (20 s window)
+# → Isotope ratios are reliable and reproducible
+```
 
 ### 7. Export
 
@@ -120,9 +180,37 @@ A useful quality-control step is to compare observed mass distribution vectors (
 s.plot_mdv_error()
 ```
 
-This generates a comparison plot showing observed vs. theoretical M0, M1, M2, … intensities. Large deviations may indicate integration errors, contamination, or instrument drift.
+This generates a comparison plot showing observed vs. theoretical M0, M1, M2, … intensities for each identified compound. Large deviations may indicate integration errors, contamination, or instrument drift.
 
 ![mdv_plot](https://github.com/zamboni-lab/masster-dist/wiki/pics/mdv_plot.png)
+
+**Sample-level parameters:**
+
+```python
+sample.plot_mdv_error(
+    filename=None,      # Save to HTML file; None shows inline
+    value_column=None,  # Abundance column to use (auto-detected if None)
+    width=1000,         # Plot width in pixels
+    height=450,         # Plot height in pixels
+)
+```
+
+**Study-level parameters:**
+
+```python
+s.plot_mdv_error(
+    uids=None,          # List of consensus IDs to include; None = all
+    samples=100,        # Number of samples (or list of sample IDs); None = all
+    filename=None,      # Save to HTML file; None shows inline
+    value_column=None,  # Abundance column to use (auto-detected if None)
+    width=1000,         # Plot width in pixels
+    height=450,         # Plot height in pixels
+)
+```
+
+The plot shows each identified compound on the x-axis and the signed % error vs. theoretical on the y-axis, color-coded by isotopomer (M0, M1, M2, …). Click legend entries to mute/unmute individual isotopomers. Hover tooltips show compound name, formula, adduct, measured and theoretical MDV %, and integration score.
+
+At the study level, data points are colored by isotopomer fill with sample-colored outlines, so systematic per-sample deviations are easy to spot.
 
 
 
@@ -154,3 +242,136 @@ s.export_excel()
 # 5. Optional: plot deviations for unlabeled sample
 s.plot_mdv_error()
 ```
+
+---
+
+## Advanced Isotope Quantification
+
+### Calculating Isotope Enrichment (Fractional Labeling)
+
+From the intensity matrix produced by `integrate(by_group=True)`, fractional enrichment (M+n / total) can be computed with a few Polars operations:
+
+```python
+import polars as pl
+
+# Get features with identification info
+id_df = s.get_id()
+features_with_id = s.features_df.join(
+    id_df.select(["feature_id", "name", "quant_group", "iso"]),
+    on="feature_id",
+    how="inner",
+)
+
+# Calculate total area per quant_group per sample
+totals = features_with_id.group_by(["sample_id", "quant_group"]).agg(
+    pl.col("chrom_area").sum().alias("total_area")
+)
+
+# Join back and calculate fractional abundance
+enrichment = features_with_id.join(
+    totals,
+    on=["sample_id", "quant_group"],
+    how="left",
+).with_columns(
+    (pl.col("chrom_area") / pl.col("total_area")).alias("fractional_abundance")
+)
+```
+
+**Key insight:** With `by_group=True`, all isotopomers are integrated over the same RT window, making fractional abundances reliable and comparable across samples.
+
+Validate that enrichments sum to 1.0 per compound per sample:
+
+```python
+enrichment_check = enrichment.group_by(["sample_id", "quant_group"]).agg(
+    pl.col("fractional_abundance").sum().alias("total_fraction")
+)
+deviations = enrichment_check.filter(
+    (pl.col("total_fraction") < 0.95) | (pl.col("total_fraction") > 1.05)
+)
+if len(deviations) > 0:
+    print("WARNING: Fractional enrichments don't sum to 1.0!")
+    print(deviations)
+```
+
+### Summing All Isotopomers per Compound
+
+To calculate total isotopomer abundance (sum of M+0 + M+1 + M+2 + …):
+
+```python
+import polars as pl
+
+# After integrate(by_group=True)
+isotope_summed = s.features_df.group_by(["sample_id", "quant_group"]).agg([
+    pl.col("chrom_area").sum().alias("total_isotope_area"),
+    pl.col("chrom_height").sum().alias("total_isotope_height"),
+    pl.col("iso").min().alias("min_iso"),
+    pl.col("iso").max().alias("max_iso"),
+])
+```
+
+> **Note:** Always use `integrate(by_group=True)` before summing isotopomers to ensure consistent integration boundaries.
+
+### Accessing the Quantification Matrix
+
+```python
+# Get matrix of all features (including isotopomers)
+matrix = s.get_consensus_matrix(quant="chrom_area")
+
+# Convert to pandas for easier manipulation
+matrix_pd = matrix.to_pandas()
+
+# Export to CSV
+s.export_csv()  # Creates consensus.csv with all quantification data
+```
+
+---
+
+## Exporting and Reimporting Validated Libraries
+
+After identifying and validating features, you may want to export the library for use in future experiments.
+
+### Exporting with `export_lib()`
+
+`export_lib()` provides a convenient way to export libraries with automatic filtering and RT extraction:
+
+```python
+# Export only matched entries with experimental RT (recommended)
+s.export_lib("validated_lib.csv", orphans=False, rt_from_id=True)
+
+# Export all entries without RT extraction
+s.export_lib("full_lib.json", orphans=True, rt_from_id=False)
+
+# Use default filename (creates "library.csv" in study/sample folder)
+s.export_lib()
+```
+
+**Parameters:**
+- `filename`: Output file path (`.csv`, `.json`, or `.mgf`). If `None`, uses `library.csv` in the study/sample folder.
+- `orphans`: If `False` (default), export only lib_ids that appear in `id_df`.
+- `rt_from_id`: If `True` (default), extract mean RT from `id_df`.
+
+**Essential columns for library re-import:**
+- `name`: Compound name (required)
+- `formula`: Molecular formula (required for isotopomer generation)
+- `rt`: Retention time in **seconds** (improves identification accuracy)
+- `cmpd_id`: Compound identifier (ensures proper `quant_group` assignment)
+- `smiles`, `inchikey`: Structural information (optional but recommended)
+
+### Reimporting with Isotope Generation
+
+When reimporting a validated library into a new experiment, use `iso="13C"` to automatically regenerate all isotopomers:
+
+```python
+# Experiment 1: Create validated library
+s1 = masster.Study("./pilot_study")
+s1.lib_load("hsapiens", polarity="positive", iso="13C")
+s1.identify()
+s1.export_lib("pilot_validated.csv", orphans=False, rt_from_id=True)
+
+# Experiment 2: Reuse validated library
+s2 = masster.Study("./main_experiment")
+s2.lib_load("pilot_validated.csv", polarity="positive", iso="13C")
+s2.identify()
+```
+
+The reimported library contains only validated compounds with experimental RT windows, and all isotopomers are freshly generated for the new experiment.
