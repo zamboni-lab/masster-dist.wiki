@@ -112,6 +112,20 @@ The output file is written to the study/sample folder and contains dedicated she
 
 ---
 
+## Sanity check: Plot deviation from theoretical MDVs
+
+A useful quality-control step is to compare observed mass distribution vectors (MDVs) against their theoretical unlabeled isotope patterns. This check can be performed on any sample or study, labeled or unlabeled, and helps identify acquisition or processing issues. Run the plot function to visualize deviations:
+
+```python
+s.plot_mdv_error()
+```
+
+This generates a comparison plot showing observed vs. theoretical M0, M1, M2, … intensities. Large deviations may indicate integration errors, contamination, or instrument drift.
+
+![mdv_plot](https://github.com/zamboni-lab/masster-dist/wiki/pics/mdv_plot.png)
+
+
+
 ## Complete workflow (copy-paste template)
 
 ```python
@@ -136,4 +150,7 @@ s.integrate(by_group=True)
 
 # 4. Export
 s.export_excel()
+
+# 5. Optional: plot deviations for unlabeled sample
+s.plot_mdv_error()
 ```
