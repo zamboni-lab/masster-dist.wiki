@@ -160,7 +160,44 @@ With `by_group=True`, all isotopomers share the iso=0 boundaries:
 # → Isotope ratios are reliable and reproducible
 ```
 
-### 7. Export
+### 7. Plot data
+
+Use ``plot_mdv()`` to inspect the measured mass-distribution vector (MDV) as stacked vertical
+bars.  Each segment represents one isotopomer (M0, M1, M2, …) and its height equals the
+measured MDV percentage, so the segments for a given bar sum to ~100 %.
+
+```python
+s.plot_mdv()
+```
+The behavior differs betweem a sample and a study.
+
+At the sample level ``plot_mdv()`` draws one bar per identified compound, giving a quick
+overview of the labeling state across the whole sample. Example for sample: 
+![mdv_plot_2](https://github.com/zamboni-lab/masster-dist/wiki/pics/mdv_plot_2.png)
+
+At the study level ``plot_mdv()`` shows one bar per sample, allowing direct comparison of
+labeling across all samples for a single compound.  The ``compound`` parameter is required
+and accepts either a ``cmpd_id`` or a compound name (case-insensitive substring).
+
+```python
+study.plot_mdv(
+    compound="Glucose",   # cmpd_id (int/str) or name substring — required
+    samples=100,          # Number of samples; list of sample IDs; None = all
+    filename=None,        # Save to HTML file; None shows inline
+    value_column=None,    # Abundance column to use (auto-detected if None)
+    width=1000,           # Minimum plot width in pixels
+    height=450,           # Plot height in pixels
+)
+```
+
+You can also select by ``cmpd_id``:
+
+```python
+study.plot_mdv(compound=1)        # exact cmpd_id match
+study.plot_mdv(compound="Gluc")   # case-insensitive substring of compound name
+```
+
+### 8. Export
 
 Export all results — feature table, isotopologue intensities, identification annotations — to a structured Excel workbook.
 
