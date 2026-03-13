@@ -205,6 +205,18 @@ mystudy.integrate()
 mystudy.get_consensus_matrix()
 ```
 
+## Visualization
+To quickly explore data, we added a dashboard. It will oppen in a browser, and offers multiple views on data and plots. The dashboard is not meant to replace processing. 
+
+Notably, **the dashboard is the simplest option to manually review the quantification** of features based on EICs. It allows to adjust the integration boundaries, both at the consensus feature level and for individual traces. These changes are returned when the dashboard is closed, or can be saved to a new study5 file.
+
+```python
+mystudy.dashboard()
+```
+It will launch the browser, and hold on until the dashboard is closed. It can be interrupted with e.g. CTRL-C, but the modifications will be lost.
+
+![dashboard](https://github.com/zamboni-lab/masster-dist/wiki/pics/dashboard.png)
+
 ## Data Export
 
 ### Saving the study

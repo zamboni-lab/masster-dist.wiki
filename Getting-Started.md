@@ -140,6 +140,9 @@ study.identify(lib="library.json")
 ### Analysis and Visualization
 
 ```python
+# Dashboard in browser
+study.dashboard()
+
 # Principal Component Analysis
 study.plot_samples_pca()
 
