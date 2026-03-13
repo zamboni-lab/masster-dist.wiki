@@ -139,10 +139,17 @@ study.identify(lib="library.json")
 
 ### Analysis and Visualization
 
+The study dashboard offers the quickest way of peeking into the results:
 ```python
-# Dashboard in browser
 study.dashboard()
+```
+It will open a browser with an interactive user interface that does not require any coding/scripting knowledge:
 
+![dashboard](https://github.com/zamboni-lab/masster-dist/wiki/pics/dashboard.png)
+
+The dashboard is designed to be easy to use, and provide a set of generic views and plots. The options are limited. Expert users, and scripts, can produce tailored plots (in html, png, ... format) using the embedded plot functions:
+
+```python
 # Principal Component Analysis
 study.plot_samples_pca()
 
