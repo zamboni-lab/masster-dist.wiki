@@ -1,5 +1,3 @@
-# Tutorial: Study Dashboard
-
 This tutorial explains how to use the MASSTer dashboard for fast visual QA, feature inspection, and manual integration curation.
 
 ## 1. Launch the Dashboard
