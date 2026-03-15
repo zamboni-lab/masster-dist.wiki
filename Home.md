@@ -13,6 +13,7 @@ If you’re new, start with:
 
 - [Tutorial: Sample Analysis](Tutorial-Sample-Analysis) — one LC–MS file → features → MS2 linking → exports
 - [Tutorial: Study Analysis](Tutorial-Study-Analysis) — many samples → alignment → consensus → (gap filling) → exports
+- [Tutorial: Dashboard](Tutorial-Dashboard) — browser QA, filtering, overlays, and manual curation
 - [Tutorial: Wizard Pipeline](Tutorial-Wizard) — create scripts → iterate → run full analysis
 - [Tutorial: MS2 + MGF Export](Tutorial-MS2-and-MGF) — spectrum processing + best practices (DDA/DIA)
 - [Tutorial: Identification](Tutorial-Identification) — MS1 libraries + external MS2 tools (TIMA / LipidOracle)

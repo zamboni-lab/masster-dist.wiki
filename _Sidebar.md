@@ -6,6 +6,7 @@
 **Tutorials**
 - [Sample Analysis](Tutorial-Sample-Analysis)
 - [Study Analysis](Tutorial-Study-Analysis)
+- [Dashboard](Tutorial-Dashboard)
 - [Wizard Pipeline](Tutorial-Wizard)
 - [MS2 + MGF Export](Tutorial-MS2-and-MGF)
 - [Identification](Tutorial-Identification)
