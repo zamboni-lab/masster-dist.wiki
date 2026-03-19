@@ -103,10 +103,13 @@ In a tracing study the compound list is known, so untargeted feature detection i
 s.features_df = None
 
 # Create features from library entries
-s.lib_to_features()
+s.lib_to_consensus()
 ```
 
-`lib_to_features()` populates `features_df` with one row per compound–adduct–isotopologue combination, using the expected m/z and the RT from the library CSV.
+`lib_to_consensus()` populates `consensus_df` with one row per compound–adduct–isotopologue combination, using the expected m/z and the RT from the library CSV.
+
+For single samples, use `lib_to_features()` to achieve the same on `features_df`.
+
 
 ### 4. Identify
 
@@ -265,8 +268,8 @@ s.lib_load(r"D:\SW\masster-dev\libs\hilic\hilic_v1.csv", iso="13C")
 s.lib_filter(adduct=["[M+H]+", "[M-H]-"])
 
 # 2. Propagate to features for targeted identification
-s.features_df = None
-s.lib_to_features()
+s.consensus_df = None
+s.lib_to_consensus()
 s.identify()
 
 # 3. Pull EICs, integrate by isotopomers
