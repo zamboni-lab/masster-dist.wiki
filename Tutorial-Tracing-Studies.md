@@ -100,7 +100,7 @@ In a tracing study the compound list is known, so untargeted feature detection i
 
 ```python
 # Clear any previously detected features (optional)
-s.features_df = None
+s.consensus_df = None
 
 # Create features from library entries
 s.lib_to_consensus()
@@ -108,7 +108,11 @@ s.lib_to_consensus()
 
 `lib_to_consensus()` populates `consensus_df` with one row per compound–adduct–isotopologue combination, using the expected m/z and the RT from the library CSV.
 
-For single samples, use `lib_to_features()` to achieve the same on `features_df`.
+For single samples, use:
+```python
+s.features_df = None
+s.lib_to_features()
+```
 
 
 ### 4. Identify
