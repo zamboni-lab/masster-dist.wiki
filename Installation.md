@@ -92,14 +92,6 @@ import sys
 def test_imports():
     """Test that required packages can be imported."""
     try:
-        import rawreader
-        print("✓ rawreader imported successfully")
-        print(f"  rawreader version: {getattr(rawreader, '__version__', 'unknown')}")
-    except ImportError as e:
-        print(f"✗ Failed to import rawreader: {e}")
-        return False
-    
-    try:
         import masster
         print("✓ masster imported successfully")
         print(f"  masster version: {getattr(masster, '__version__', 'unknown')}")
