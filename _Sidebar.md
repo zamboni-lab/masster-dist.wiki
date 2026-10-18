@@ -2,6 +2,7 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Core Concepts](Concepts)
+- [Quality Controls](Quality-Controls)
 
 **Tutorials**
 - [Sample Analysis](Tutorial-Sample-Analysis)

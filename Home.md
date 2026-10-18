@@ -23,6 +23,7 @@ If you’re new, start with:
 ## Reference / How‑tos
 
 - [Core Concepts](Concepts) — objects, IDs, file formats, dataframes, history
+- [Quality Controls](Quality-Controls) — all `qc_*` metrics of Sample and Study: definition, calculation, interpretation
 - [Visualization tips](Visualization) — palettes, consistent sample colors, exporting plots
 - [Reference: `study.xlsx` structure](Reference-Study-XLSX) — what each sheet is for
 - [Installation](Installation) — installation and setup guide
